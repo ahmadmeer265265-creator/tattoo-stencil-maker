@@ -1,0 +1,17 @@
+name: Rename to index.html
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename standalone file to index.html
+        run: |
+          git mv tattoo-stencil-maker-standalone_0_ljgn.html index.html
+          git config user.name "ahmadmeer265265-creator"
+          git config user.email "ahmadmeer265265@gmail.com"
+          git commit -m "Rename standalone file to index.html"
+          git push
