@@ -4,18 +4,19 @@
 <meta name="description" content="Make a tattoo stencil from any photo in seconds. Free, private, no sign up. Download a PNG, a sharp SVG or a print ready PDF.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the tattoo stencil maker free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You do not need an account or an email to use it."}}, {"@type": "Question", "name": "Is my photo uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The photo is processed on your own device inside the browser, so it never leaves your phone or computer."}}, {"@type": "Question", "name": "Does it work on a phone?", "acceptedAnswer": {"@type": "Answer", "text": "It works on most recent phones. A desktop browser is usually faster, especially with the High detail setting."}}, {"@type": "Question", "name": "Can I print the stencil at a set size?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose a size next to the PDF button and download the PDF. The lines are vector, so they stay sharp at any size."}}, {"@type": "Question", "name": "Will my tattoo artist use it as it is?", "acceptedAnswer": {"@type": "Answer", "text": "Many artists treat a stencil like this as a starting point and adjust it by hand. Show it to your artist before you print."}}]}</script>
 <style>
-:root{--bg:#f6f7f9;--fg:#101418;--mut:#5d6570;--bd:#d5d9df;--ac:#5b2c8f;--pn:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#12141a;--fg:#eceef2;--mut:#98a0ab;--bd:#2c313a;--ac:#a77bdc;--pn:#1a1d25}}
+:root{--bg:#12081d;--fg:#f3eef8;--mut:#b8a6cf;--bd:#3d2a58;--ac:#a010ff;--lil:#c080ff;--pn:#1e1129}
+@media(prefers-color-scheme:dark){:root{--bg:#12081d;--fg:#f3eef8;--mut:#b8a6cf;--bd:#3d2a58;--ac:#a010ff;--lil:#c080ff;--pn:#1e1129}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background-color:var(--bg);background-image:radial-gradient(640px 320px at 12% -4%,rgba(160,16,255,.13),transparent 62%),radial-gradient(520px 280px at 92% 2%,rgba(192,128,255,.09),transparent 60%),radial-gradient(760px 420px at 50% 112%,rgba(160,16,255,.07),transparent 62%),radial-gradient(circle 2px at 6% 22%,rgba(192,128,255,.12),transparent 3px),radial-gradient(circle 3px at 94% 18%,rgba(160,16,255,.10),transparent 4px),radial-gradient(circle 2px at 88% 78%,rgba(192,128,255,.09),transparent 3px),radial-gradient(circle 3px at 4% 68%,rgba(160,16,255,.08),transparent 4px);background-attachment:fixed;color:var(--fg)}
 main{max-width:1040px;margin:0 auto;padding:20px;display:grid;gap:20px;grid-template-columns:1fr 290px}
 @media(max-width:780px){main{grid-template-columns:1fr}}
 h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+h1::after{content:"";display:block;height:3px;width:64px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#c080ff,#a010ff)}
 #st{font-size:14px;color:var(--mut);margin-bottom:12px;min-height:21px}
 #drop{border:2px dashed var(--bd);border-radius:10px;min-height:340px;display:grid;place-items:center;text-align:center;padding:12px;cursor:pointer;background:var(--pn)}
 #drop.on{border-color:var(--ac)}
 canvas{max-width:100%;height:auto;background:#fff;border-radius:6px;display:block}
-.panel{display:grid;gap:14px;align-content:start;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:16px}
+.panel{display:grid;gap:14px;align-content:start;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:16px;box-shadow:inset 0 0 0 1px rgba(192,128,255,.06)}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 label.c{display:flex;gap:8px;align-items:center}
 select,input[type=text],button{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg)}
@@ -24,13 +25,49 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac);cursor:pointer;f
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 summary{cursor:pointer;font-size:13px;color:var(--mut)}
-article{max-width:760px;margin:8px auto 48px;padding:0 20px}article h2{font-size:20px;margin:28px 0 8px}article p,article li{margin:0 0 12px}article details{border-bottom:1px solid var(--bd);padding:10px 0}article summary{color:var(--fg);font-weight:600}</style></head>
+article{max-width:760px;margin:8px auto 48px;padding:0 20px}article h2{font-size:20px;margin:28px 0 8px}article p,article li{margin:0 0 12px}article details{border-bottom:1px solid var(--bd);padding:10px 0}article summary{color:var(--fg);font-weight:600}</style><style>
+/* ---- v4: Tattoo Mode + Retouch overlays, pricing ---- */
+.ov{position:fixed;inset:0;background:#0f0718;color:#f3eef8;z-index:50;display:flex;flex-direction:column}
+.ov[hidden]{display:none}
+.tmBar{display:flex;gap:10px;align-items:center;padding:10px 14px;flex-wrap:wrap;background:#221130;border-bottom:1px solid var(--bd)}
+.tmBar strong{font-size:16px}
+.tmBar button,.tmCtl button{background:#2e1a45;color:#f3eef8;border:1px solid #4a2f6d;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+.tmBar button.on,.tmCtl button.on{background:#c080ff;color:#14081f;border-color:#c080ff;font-weight:600}
+.tmBar button:disabled,.tmCtl button:disabled{opacity:.45;cursor:default}
+.tmBar .sp{flex:1}
+.tmNote{font-size:13px;color:#b8a6cf}
+#tmStage,#rtStage{flex:1;overflow:hidden;position:relative;display:grid;place-items:center;background:#0d0514;min-height:0}
+#tmCv,#rtCv{background:#fff;touch-action:none;display:block}
+#rtCv{cursor:crosshair}
+.tmCtl{display:flex;gap:14px;align-items:center;padding:10px 14px;flex-wrap:wrap;background:#221130;border-top:1px solid var(--bd)}
+.tmCtl label{display:flex;gap:8px;align-items:center;font-size:13px;color:#d9c8ee}
+.tmCtl input[type=range]{accent-color:#c080ff}
+.tmCtl select{background:#2e1a45;color:#f3eef8;border:1px solid #4a2f6d}
+#rsBar{margin-top:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--pn);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#rsBar[hidden]{display:none}
+#pricing{max-width:1040px;margin:0 auto;padding:8px 20px 32px;border-top:1px solid var(--bd)}
+#pricing h2{font-size:20px;margin:8px 0}
+#pricing h2::after,article h2::after{content:"";display:block;height:3px;width:64px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#c080ff,#a010ff)}
+#pricing .soon{color:var(--mut);margin:0 0 16px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:780px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--bd);border-radius:10px;padding:16px;background:var(--pn);display:grid;gap:8px;align-content:start;box-shadow:inset 0 0 0 1px rgba(192,128,255,.06)}
+.plan.hot{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.plan h3{margin:0;font-size:17px}
+.plan .price{font-size:26px;font-weight:700;margin:0}
+.plan .price span{font-size:14px;font-weight:400;color:var(--mut)}
+.plan ul{margin:0;padding-left:18px}
+.plan li{margin-bottom:6px}
+.plan .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--lil);border:1px solid var(--lil);border-radius:20px;padding:3px 10px;justify-self:start}
+</style>
+</head>
 <body><main>
 <section>
 <h1>Free tattoo stencil maker</h1>
 <p style="margin:0 0 8px;color:var(--mut)">Turn a photo into clean stencil lines. Download a PNG, an SVG or a PDF you can print.</p>
 <div id="st" role="status">Add a photo. It never leaves your device.</div>
 <div id="drop" tabindex="0"><span id="hint">Drop a photo here, or tap to choose one</span><canvas id="cv" hidden></canvas></div>
+<div id="rsBar" hidden><span id="rsTxt"></span><button id="rsGo">Restore</button><button id="rsNo">Discard</button></div>
 <input id="fi" type="file" accept="image/*" hidden>
 </section>
 <aside class="panel">
@@ -46,14 +83,56 @@ article{max-width:760px;margin:8px auto 48px;padding:0 20px}article h2{font-size
 <label class="c"><input type="checkbox" id="tr">Transparent background</label>
 <label>Export size<select id="ex"><option value="0">Native</option><option value="2400" selected>2400 px</option><option value="3600">3600 px</option></select></label>
 <button class="p" id="sv" disabled>Download PNG</button>
-<button id="sv2" disabled>Download SVG (vector)</button>
+<button class="p" id="sv2" disabled>Download SVG (vector)</button>
 <label>PDF size<select id="ps"><option value="4">4 in</option><option value="6">6 in</option><option value="8" selected>8 in</option></select></label>
-<button id="sv3" disabled>Download PDF (vector)</button>
+<button class="p" id="sv3" disabled>Download PDF (vector)</button>
+<button class="p" id="tm" disabled>Tattoo Mode</button>
+<button class="p" id="rt" disabled>Retouch</button>
 <details><summary>Model file</summary>
 <label>Model URL<input type="text" id="mu" value="style1_fp16.onnx"></label>
 <label>Or choose the file<input type="file" id="mf"></label></details>
 </aside>
 </main>
+<section id="pricing" aria-label="Pricing">
+<h2>Pricing</h2>
+<p class="soon"><strong>Coming soon</strong> — these plans are not live yet, and no payment is taken. The tool above is free to use right now, with no account and no sign-up.</p>
+<div class="plans">
+<div class="plan"><h3>Hobby</h3><p class="price">$7<span> /month</span></p><ul><li>20 stencil credits / month</li><li>Outline + Standard styles</li></ul><span class="tag">Coming soon</span></div>
+<div class="plan hot"><h3>Pro</h3><p class="price">$14.50<span> /month</span></p><ul><li>100 stencil credits / month</li><li>All styles, including Hatching</li><li>Retouch editor + Tattoo Mode</li></ul><span class="tag">Coming soon</span></div>
+<div class="plan"><h3>Studio</h3><p class="price">$34.50<span> /month</span></p><ul><li>2 artists</li><li>120 credits / artist / month</li><li>All Pro features</li><li>Team dashboard</li></ul><span class="tag">Coming soon</span></div>
+</div>
+<p style="margin-top:16px">Starter pack: 5 credits for $0.50 — credits never expire. Also coming soon.</p>
+</section>
+<!-- Tattoo Mode overlay -->
+<div id="tmOv" class="ov" hidden>
+<div class="tmBar"><strong>Tattoo Mode</strong><span id="tmLock" class="tmNote"></span><span class="sp"></span>
+<span class="tmLayers"><button data-l="stencil" class="on">Stencil</button><button data-l="photo">Photo</button><button data-l="overlay">Overlay</button></span>
+<button id="tmExit">✕ Exit</button></div>
+<div id="tmStage"><canvas id="tmCv"></canvas></div>
+<div class="tmCtl">
+<button id="tmZout">−</button><button id="tmZin">+</button><button id="tmZfit">Fit</button>
+<label>Zoom <input id="tmZoom" type="range" min="50" max="400" value="100"> <span id="tmZoomV">100%</span></label>
+<label>Brightness <input id="tmBri" type="range" min="50" max="150" value="100"></label>
+<label>Contrast <input id="tmCon" type="range" min="50" max="150" value="100"></label>
+<span class="tmNote">Keys: 1 stencil · 2 photo · 3 overlay · drag to pan · Esc to exit</span>
+</div>
+</div>
+<!-- Retouch editor overlay -->
+<div id="rtOv" class="ov" hidden>
+<div class="tmBar"><strong>Retouch</strong><span class="tmNote">Closing keeps your work autosaved on this device. Save applies it to downloads.</span><span class="sp"></span>
+<button id="rtSave" class="on">Save</button><button id="rtClose">✕ Close</button></div>
+<div id="rtStage"><canvas id="rtCv"></canvas></div>
+<div class="tmCtl">
+<span class="tmLayers"><button data-t="draw" class="on">Draw</button><button data-t="erase">Erase</button><button data-t="lighten">Lighten</button><button data-t="darken">Darken</button><button data-t="clear">Clear fill (tap)</button></span>
+<label>Brush <input id="rtSize" type="range" min="2" max="60" value="14"> <span id="rtSizeV">14 px</span></label>
+<label>Brightness <input id="rtBri" type="range" min="-50" max="50" value="0"></label>
+<label>Contrast <input id="rtCon" type="range" min="-50" max="50" value="0"></label>
+<label>Gamma <input id="rtGam" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+<button id="rtUndo">Undo</button><button id="rtRedo">Redo</button><button id="rtReset">Reset</button>
+<span id="rtNote" class="tmNote"></span>
+</div>
+</div>
+
 <article>
 <h2>How to make a tattoo stencil from a photo</h2>
 <p>A tattoo stencil is a clean line drawing that your artist can transfer to skin. This tool builds one from any photo in a few seconds. It keeps the main outlines and drops the shading and the tiny specks. You get plain lines on a clear background that you can print or send to your artist.</p>
@@ -223,13 +302,28 @@ function post(){
   const I=S.ink;if(!I)return;
   const W=I.w*2,H=I.h*2,u=Math.max(W,H)/1024,dk=$('dk').value/100;
   if(S.up?.src!==I)S.up={src:I,a:rs(I.d,I.w,I.h,W,H),L:rs(I.L,I.w,I.h,W,H)};  // upscale first, threshold after
-  const hi=.62-.32*dk,lo=$('fl').value/100+.22*(.45-dk);   // hysteresis band on the ink scale (1 minus model output)
+  // FIX #3 (cap low-threshold flood risk): the hysteresis low threshold can no
+  // longer sit near the flood cliff. Audit: fl10 (lo=0.10) floods eyes/nose/lips
+  // solid, and the default lo=0.26 still floods dense hair (beard = black mass);
+  // fl35 (lo=0.35) was measured cleaner but strokes start breaking. Floor 0.30
+  // sits between the two — it acts at the default (0.26 -> 0.30) while staying
+  // below the measured breaking point. Slider default (26) unchanged.
+  const hi=.62-.32*dk,lo=Math.max($('fl').value/100+.22*(.45-dk),.30);   // hysteresis band on the ink scale (1 minus model output)
   let m=hyst(S.up.a,W,H,lo,hi,Math.round($('sp').value*u*u));
   const ea=+$('ea').value;
   if(ea>0){
     if(S.edge?.src!==I)S.edge={src:I,n:edges(I.L,I.w,I.h)};
-    const lo=30-.2*ea,E=hyst(S.edge.n,I.w,I.h,lo,lo*2.5,Math.round(70*Math.max(I.w,I.h)/768));
-    for(let y=0;y<H;y++){const r=(y>>1)*I.w;for(let x=0;x<W;x++)if(E[r+(x>>1)])m[y*W+x]=1}
+    const lo=30-.2*ea,E=hyst(rs(S.edge.n,I.w,I.h,W,H),W,H,lo,lo*2.5,Math.round(70*Math.max(I.w,I.h)/768)*4);
+    // texture guard: keep assist edges only near existing model ink, so paper texture in blank areas is not traced as lines
+    // FIX #1 (smooth assist): edge strength is bilinear-upsampled to full res and thresholded there,
+    // instead of thresholding at half res and replicating each pixel into a 2x2 block (which made square steps).
+    // Guard radius stays the same physical size: old half-res dil(8u) == full-res dil(16u). minA x4 (4x pixels at full res).
+    // FIX #2 (tighten guard): radius halved to 8u — assist edges now survive only
+    // within ~12px (full-res) of model ink, so background texture further from the
+    // subject (room, sky, fields) is no longer traced. Subject outlines sit on
+    // model ink, so they should survive unchanged.
+    const near=dil(m,W,H,Math.round(8*u));
+    for(let i=0;i<W*H;i++)if(E[i]&&near[i])m[i]=1
   }
   m=dil(m,W,H,($('th').value-1)*.8*u);
   if($('sty').value!=='o')m=tone(m,S.up.L,W,H,u,dk,$('sty').value);
@@ -251,7 +345,7 @@ function render(F,tw,th,mirror,transp){
 function draw(){
   const F=S.f,c=$('cv');c.width=F.w;c.height=F.h;
   c.getContext('2d').putImageData(render(F,F.w,F.h,false,false),0,0);
-  c.hidden=false;$('hint').hidden=true;['sv','sv2','sv3'].forEach(i=>$(i).disabled=false);
+  c.hidden=false;$('hint').hidden=true;['sv','sv2','sv3','tm','rt'].forEach(i=>$(i).disabled=false);
   say('Done. Adjust the sliders or download the PNG.');
 }
 
@@ -347,5 +441,304 @@ $('sv').addEventListener('click',()=>{
   c.getContext('2d').putImageData(render(F,tw,th,$('mi').checked,$('tr').checked),0,0);
   c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tattoo-stencil.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
 });
+</script>
+<script>
+(function(){
+'use strict';
+// ---- v4: Tattoo Mode, Retouch editor, autosave restore ----
+// Everything below is new in v4. The v3 code above is untouched.
+// Uses the v3 globals $ (getElementById), S (state), render, draw, say.
+var LS_TM='tsm-tattoo-v4', LS_RT='tsm-retouch-autosave-v4';
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+function loadJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){/* storage full/blocked: best effort only */}}
+function stencilKey(){var F=S.f;if(!F)return null;var s=0;for(var i=0;i<F.d.length;i+=997){s=(s+((F.d[i]*1000)|0))%1000003;}return F.w+'x'+F.h+'-'+s;}
+
+/* ================= Tattoo Mode ================= */
+var tm={wake:null,layer:'stencil',zoom:100,tx:0,ty:0,fit:1,key:null,settings:{}};
+function tmSettings(){return tm.settings[tm.layer]||(tm.settings[tm.layer]={b:100,c:100});}
+function tmApplyFilter(){var s=tmSettings();$('tmCv').style.filter='brightness('+s.b+'%) contrast('+s.c+'%)';$('tmBri').value=s.b;$('tmCon').value=s.c;}
+function tmDrawLayer(){
+  var F=S.f;if(!F)return;var cv=$('tmCv');cv.width=F.w;cv.height=F.h;
+  var ctx=cv.getContext('2d');
+  if(tm.layer==='photo'){
+    if(!S.img){ctx.fillStyle='#fff';ctx.fillRect(0,0,F.w,F.h);ctx.fillStyle='#666';ctx.font='40px sans-serif';ctx.fillText('No photo attached',40,80);return;}
+    ctx.drawImage(S.img,0,0,F.w,F.h);return;
+  }
+  var img=render(F,F.w,F.h,$('mi').checked,false);
+  if(tm.layer==='overlay'&&S.img){
+    ctx.drawImage(S.img,0,0,F.w,F.h);
+    var t=document.createElement('canvas');t.width=F.w;t.height=F.h;
+    t.getContext('2d').putImageData(img,0,0);
+    ctx.globalCompositeOperation='multiply';ctx.drawImage(t,0,0);ctx.globalCompositeOperation='source-over';
+  }else{
+    ctx.putImageData(img,0,0);
+  }
+}
+function tmFit(){
+  var F=S.f;if(!F)return;var st=$('tmStage');
+  var f=Math.min(st.clientWidth/F.w,st.clientHeight/F.h)||1;tm.fit=f;
+  var cv=$('tmCv');cv.style.width=(F.w*f)+'px';cv.style.height=(F.h*f)+'px';
+  tm.tx=0;tm.ty=0;tmApplyTransform();
+}
+function tmApplyTransform(){var cv=$('tmCv');cv.style.transform='translate('+tm.tx+'px,'+tm.ty+'px) scale('+(tm.zoom/100)+')';$('tmZoom').value=tm.zoom;$('tmZoomV').textContent=tm.zoom+'%';}
+async function tmWakeLock(){
+  window.__tmWakeAttempt=true;
+  var el=$('tmLock');
+  if(!('wakeLock' in navigator)){el.textContent='Wake lock not supported in this browser — keep the tab visible.';window.__tmWakeHeld=false;return;}
+  try{tm.wake=await navigator.wakeLock.request('screen');window.__tmWakeHeld=!!tm.wake;el.textContent=tm.wake?'Screen will stay awake while Tattoo Mode is open.':'Wake lock unavailable.';}
+  catch(e){window.__tmWakeHeld=false;el.textContent='Could not keep the screen awake ('+e.name+').';}
+}
+function tmOpen(){
+  if(!S.f)return;
+  tm.key=stencilKey();
+  var all=loadJSON(LS_TM)||{};
+  tm.settings=all[tm.key]||{};
+  tm.layer='stencil';tm.zoom=100;tm.tx=0;tm.ty=0;
+  document.querySelectorAll('#tmOv .tmLayers button').forEach(function(b){b.classList.toggle('on',b.dataset.l==='stencil');});
+  $('tmOv').hidden=false;
+  tmDrawLayer();tmFit();tmApplyFilter();
+  tmWakeLock();
+}
+function tmClose(){
+  var all=loadJSON(LS_TM)||{};if(tm.key)all[tm.key]=tm.settings;saveJSON(LS_TM,all);
+  if(tm.wake){try{tm.wake.release();}catch(e){}tm.wake=null;}
+  $('tmOv').hidden=true;
+}
+function tmSetLayer(l){
+  tm.layer=l;
+  document.querySelectorAll('#tmOv .tmLayers button').forEach(function(b){b.classList.toggle('on',b.dataset.l===l);});
+  tmDrawLayer();tmApplyFilter();
+}
+$('tm').addEventListener('click',tmOpen);
+$('tmExit').addEventListener('click',tmClose);
+document.querySelectorAll('#tmOv .tmLayers button').forEach(function(b){b.addEventListener('click',function(){tmSetLayer(b.dataset.l);});});
+$('tmZin').addEventListener('click',function(){tm.zoom=clamp(tm.zoom+25,50,400);tmApplyTransform();});
+$('tmZout').addEventListener('click',function(){tm.zoom=clamp(tm.zoom-25,50,400);tmApplyTransform();});
+$('tmZfit').addEventListener('click',function(){tm.zoom=100;tmFit();});
+$('tmZoom').addEventListener('input',function(){tm.zoom=+$('tmZoom').value;tmApplyTransform();});
+$('tmBri').addEventListener('input',function(){tmSettings().b=+$('tmBri').value;tmApplyFilter();});
+$('tmCon').addEventListener('input',function(){tmSettings().c=+$('tmCon').value;tmApplyFilter();});
+(function(){ // drag to pan
+  var st=$('tmStage'),sx=0,sy=0,ox=0,oy=0,on=false;
+  st.addEventListener('pointerdown',function(e){on=true;sx=e.clientX;sy=e.clientY;ox=tm.tx;oy=tm.ty;try{st.setPointerCapture(e.pointerId);}catch(err){}});
+  st.addEventListener('pointermove',function(e){if(!on)return;tm.tx=ox+(e.clientX-sx);tm.ty=oy+(e.clientY-sy);tmApplyTransform();});
+  st.addEventListener('pointerup',function(){on=false;});
+  st.addEventListener('pointercancel',function(){on=false;});
+})();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('tmOv').hidden&&!tm.wake)tmWakeLock();});
+document.addEventListener('keydown',function(e){
+  if($('tmOv').hidden)return;
+  if(e.key==='1')tmSetLayer('stencil');
+  else if(e.key==='2')tmSetLayer('photo');
+  else if(e.key==='3')tmSetLayer('overlay');
+  else if(e.key==='Escape')tmClose();
+});
+window.addEventListener('resize',function(){if(!$('tmOv').hidden)tmFit();});
+
+/* ================= Retouch editor ================= */
+var rt={W:null,w:0,h:0,base:null,toneBase:null,undo:[],redo:[],tool:'draw',size:14,tone:{b:0,c:0,g:1},drawing:false,last:null,downX:0,downY:0,saveTimer:0};
+function rtNote(t){var n=$('rtNote');if(n)n.textContent=t;}
+function rtSnap(W){var o=new Uint8Array(W.length);for(var i=0;i<W.length;i++)o[i]=Math.round(W[i]*255);return o;}
+function rtUnsnap(u){var o=new Float32Array(u.length);for(var i=0;i<u.length;i++)o[i]=u[i]/255;return o;}
+function rtDraw(){
+  var cv=$('rtCv'),ctx=cv.getContext('2d');
+  var img=ctx.createImageData(rt.w,rt.h),p=img.data;
+  for(var i=0;i<rt.w*rt.h;i++){var v=rt.W[i]>.45?0:255;p[i*4]=v;p[i*4+1]=v;p[i*4+2]=v;p[i*4+3]=255;}
+  ctx.putImageData(img,0,0);
+}
+function rtFit(){
+  var st=$('rtStage');var f=Math.min(st.clientWidth/rt.w,st.clientHeight/rt.h)||1;
+  var cv=$('rtCv');cv.style.width=(rt.w*f)+'px';cv.style.height=(rt.h*f)+'px';
+}
+function rtPushUndo(){rt.undo.push(rtSnap(rt.W));if(rt.undo.length>15)rt.undo.shift();rt.redo=[];}
+function rtCommitTone(){ // bake the current tone into the base before a brush stroke
+  rt.toneBase=rtSnap(rt.W);
+  rt.tone={b:0,c:0,g:1};
+  $('rtBri').value=0;$('rtCon').value=0;$('rtGam').value=1;
+}
+function rtApplyTone(){
+  if(!rt.toneBase)return;
+  // The field is ink strength (1 = ink), so "brighter" means LESS ink and
+  // a higher gamma means MORE ink. Strength is halved: the field is nearly
+  // binary, so a full-range shift would flood the whole page black/white.
+  var b=rt.tone.b,c=rt.tone.c,g=rt.tone.g,cf=1+c/100,base=rt.toneBase,W=rt.W;
+  for(var i=0;i<W.length;i++){
+    var v=base[i]/255;v=(v-.5)*cf+.5-b/200;v=clamp(v,0,1);v=Math.pow(v,1/g);W[i]=v;
+  }
+  rtDraw();rtAutosave();
+}
+function rtBrush(cx,cy,px,py){
+  var r=rt.size,w=rt.w,h=rt.h,W=rt.W;
+  var dist=Math.hypot(cx-px,cy-py),steps=Math.max(1,Math.ceil(dist/(r/2)));
+  for(var s=0;s<=steps;s++){
+    var x=px+(cx-px)*s/steps,y=py+(cy-py)*s/steps;
+    var x0=Math.max(0,Math.floor(x-r)),x1=Math.min(w-1,Math.ceil(x+r));
+    var y0=Math.max(0,Math.floor(y-r)),y1=Math.min(h-1,Math.ceil(y+r));
+    for(var yy=y0;yy<=y1;yy++)for(var xx=x0;xx<=x1;xx++){
+      var d=Math.hypot(xx-x,yy-y);if(d>=r)continue;
+      var wt=1-(d/r)*(d/r),i=yy*w+xx;
+      if(rt.tool==='draw')W[i]=Math.max(W[i],wt);
+      else if(rt.tool==='erase')W[i]=Math.min(W[i],1-wt);
+      else if(rt.tool==='lighten')W[i]=W[i]*(1-.5*wt);
+      else if(rt.tool==='darken')W[i]=1-(1-W[i])*(1-.5*wt);
+    }
+  }
+  rtDraw();
+}
+function rtPos(e){
+  var cv=$('rtCv'),r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};
+}
+function rtClearFill(x,y){
+  var w=rt.w,h=rt.h,W=rt.W,ix=Math.floor(x),iy=Math.floor(y);
+  if(ix<0||iy<0||ix>=w||iy>=h)return;
+  var s=iy*w+ix;
+  if(W[s]<=.45){rtNote('Tap a dark area to clear it.');return;}
+  var seen=new Uint8Array(w*h),st=[s],pts=[];seen[s]=1;
+  var minX=ix,maxX=ix,minY=iy,maxY=iy;
+  while(st.length){
+    var i=st.pop();pts.push(i);
+    var px=i%w,py=(i-px)/w;
+    if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py;
+    if(pts.length>200000){rtNote('That area is too big to clear as one fill.');return;}
+    var j;
+    if(px>0){j=i-1;if(!seen[j]&&W[j]>.45){seen[j]=1;st.push(j);}}
+    if(px<w-1){j=i+1;if(!seen[j]&&W[j]>.45){seen[j]=1;st.push(j);}}
+    if(py>0){j=i-w;if(!seen[j]&&W[j]>.45){seen[j]=1;st.push(j);}}
+    if(py<h-1){j=i+w;if(!seen[j]&&W[j]>.45){seen[j]=1;st.push(j);}}
+  }
+  // compactness guard: a real fill is compact and fills its box; a long
+  // outline stroke is thin or elongated, so it is left alone.
+  var n=pts.length,bw=maxX-minX+1,bh=maxY-minY+1,fill=n/(bw*bh),asp=Math.max(bw,bh)/Math.max(1,Math.min(bw,bh));
+  if(n<6||fill<.5||asp>4||n>.05*w*h){
+    window.__rtFillGuard=true;rtNote('That looks like a line, not a fill — left alone.');return;
+  }
+  rtPushUndo();
+  for(var q=0;q<pts.length;q++)W[pts[q]]=0;
+  rt.toneBase=rtSnap(W);
+  rtDraw();rtAutosave();
+  window.__rtFillCleared=true;rtNote('Fill cleared ('+n+' px).');
+}
+function rtUndo(){if(!rt.undo.length){rtNote('Nothing to undo.');return;}rt.redo.push(rtSnap(rt.W));rt.W=rtUnsnap(rt.undo.pop());rt.toneBase=rtSnap(rt.W);rtDraw();rtAutosave();rtNote('Undid.');}
+function rtRedo(){if(!rt.redo.length){rtNote('Nothing to redo.');return;}rt.undo.push(rtSnap(rt.W));rt.W=rtUnsnap(rt.redo.pop());rt.toneBase=rtSnap(rt.W);rtDraw();rtAutosave();rtNote('Redid.');}
+function rtReset(){rtPushUndo();rt.W=rtUnsnap(rt.base);rt.tone={b:0,c:0,g:1};$('rtBri').value=0;$('rtCon').value=0;$('rtGam').value=1;rt.toneBase=rtSnap(rt.W);rtDraw();rtAutosave();rtNote('Reset to the original stencil.');}
+function rtOpen(){
+  var F=S.f;if(!F)return;
+  rt.w=F.w;rt.h=F.h;rt.W=Float32Array.from(F.d);
+  rt.base=rtSnap(rt.W);rt.toneBase=rtSnap(rt.W);
+  rt.undo=[];rt.redo=[];rt.tone={b:0,c:0,g:1};
+  $('rtBri').value=0;$('rtCon').value=0;$('rtGam').value=1;
+  var cv=$('rtCv');cv.width=rt.w;cv.height=rt.h;
+  $('rtOv').hidden=false;rtFit();rtDraw();
+  rtNote('Draw, erase, or tap a filled area to clear it. Save applies the retouch to downloads.');
+}
+function rtClose(){$('rtOv').hidden=true;}
+function rtSave(){
+  if(!S.f||!rt.W)return;
+  S.f.d=Float32Array.from(rt.W);S.loops=null;
+  try{localStorage.removeItem(LS_RT);}catch(e){}
+  window.__rtSaved=true;
+  rtClose();draw();
+  say('Retouch saved — downloads now use the retouched stencil. Changing the main sliders will re-generate the stencil and clear this retouch.');
+}
+function rtAutosave(){
+  clearTimeout(rt.saveTimer);
+  rt.saveTimer=setTimeout(function(){
+    try{
+      var c=document.createElement('canvas');
+      var sc=Math.min(1,1200/rt.w);c.width=Math.round(rt.w*sc);c.height=Math.round(rt.h*sc);
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      x.drawImage($('rtCv'),0,0,c.width,c.height);
+      var data={t:Date.now(),w:rt.w,h:rt.h,png:c.toDataURL('image/png'),photo:null};
+      if(S.img){
+        var p=document.createElement('canvas'),ps=Math.min(1,1024/Math.max(S.img.width,S.img.height));
+        p.width=Math.round(S.img.width*ps);p.height=Math.round(S.img.height*ps);
+        p.getContext('2d').drawImage(S.img,0,0,p.width,p.height);
+        data.photo=p.toDataURL('image/jpeg',.85);
+      }
+      saveJSON(LS_RT,data);
+    }catch(e){/* autosave is best effort */}
+  },800);
+}
+(function(){ // brush + tap-to-clear pointer handling
+  var cv=$('rtCv');
+  cv.addEventListener('pointerdown',function(e){
+    if(!rt.W)return;
+    e.preventDefault();
+    var p=rtPos(e);rt.downX=p.x;rt.downY=p.y;
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+    if(rt.tool==='clear'){rt.last=p;return;}
+    rtCommitTone();rtPushUndo();
+    rt.drawing=true;rt.last=p;rtBrush(p.x,p.y,p.x,p.y);
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!rt.drawing||!rt.last)return;
+    var p=rtPos(e);
+    rtBrush(p.x,p.y,rt.last.x,rt.last.y);rt.last=p;
+  });
+  cv.addEventListener('pointerup',function(e){
+    if(rt.tool==='clear'&&rt.last){
+      var p=rtPos(e);
+      if(Math.hypot(p.x-rt.downX,p.y-rt.downY)<8)rtClearFill(p.x,p.y);
+      rt.last=null;return;
+    }
+    if(rt.drawing){rt.drawing=false;rt.toneBase=rtSnap(rt.W);rtAutosave();}
+    rt.last=null;
+  });
+  cv.addEventListener('pointercancel',function(){rt.drawing=false;rt.last=null;});
+})();
+document.querySelectorAll('#rtOv .tmLayers button').forEach(function(b){
+  b.addEventListener('click',function(){
+    rt.tool=b.dataset.t;
+    document.querySelectorAll('#rtOv .tmLayers button').forEach(function(x){x.classList.toggle('on',x===b);});
+    rtNote(rt.tool==='clear'?'Tap a filled area to clear it. Lines are protected.':'Tool: '+b.textContent+'.');
+  });
+});
+$('rtSize').addEventListener('input',function(){rt.size=+$('rtSize').value;$('rtSizeV').textContent=rt.size+' px';});
+$('rtBri').addEventListener('input',function(){rt.tone.b=+$('rtBri').value;rtApplyTone();});
+$('rtCon').addEventListener('input',function(){rt.tone.c=+$('rtCon').value;rtApplyTone();});
+$('rtGam').addEventListener('input',function(){rt.tone.g=+$('rtGam').value;rtApplyTone();});
+$('rtUndo').addEventListener('click',rtUndo);
+$('rtRedo').addEventListener('click',rtRedo);
+$('rtReset').addEventListener('click',rtReset);
+$('rtSave').addEventListener('click',rtSave);
+$('rtClose').addEventListener('click',rtClose);
+$('rt').addEventListener('click',rtOpen);
+window.addEventListener('resize',function(){if(!$('rtOv').hidden)rtFit();});
+
+/* ================= Autosave restore banner ================= */
+function rtRestoreCheck(){
+  var d=loadJSON(LS_RT);if(!d||!d.png)return;
+  var bar=$('rsBar');if(!bar)return;
+  $('rsTxt').textContent='Unsaved retouch work from '+new Date(d.t).toLocaleString()+' found on this device.';
+  bar.hidden=false;
+}
+function rtRestore(){
+  var d=loadJSON(LS_RT);if(!d)return;
+  var img=new Image();
+  img.onload=function(){
+    var w=img.width,h=img.height;
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+    var px=x.getImageData(0,0,w,h).data,fd=new Float32Array(w*h);
+    for(var i=0;i<w*h;i++)fd[i]=1-(.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2])/255;
+    S.f={w:w,h:h,d:fd};S.loops=null;
+    var done=function(){draw();rtOpen();};
+    if(d.photo){
+      var pim=new Image();
+      pim.onload=function(){S.img=pim;done();};
+      pim.onerror=function(){done();};
+      pim.src=d.photo;
+    }else{done();}
+    $('rsBar').hidden=true;
+  };
+  img.src=d.png;
+}
+$('rsGo').addEventListener('click',rtRestore);
+$('rsNo').addEventListener('click',function(){try{localStorage.removeItem(LS_RT);}catch(e){}$('rsBar').hidden=true;});
+rtRestoreCheck();
+})();
+
 </script>
 </body></html>
