@@ -439,6 +439,62 @@ function edges(L,w,h){
   }
   return n;
 }
+// FIX #7 (mandala crease / margin straight-line filter): drop long, thin,
+// straight contour-assist components confined to the outer 4% image margins
+// (paper creases or scan borders) before fusing E into the model mask.
+// Runs on E only — model path (ea=0) is untouched.
+function dropMarginLines(E,w,h){
+  const n=w*h,seen=new Uint8Array(n),q=new Int32Array(n),mx=.04*w,my=.04*h;
+  for(let s=0;s<n;s++){
+    if(seen[s]||!E[s])continue;
+    let b=0,e=0,x0=w,x1=0,y0=h,y1=0,sx=0,sy=0;
+    q[e++]=s;seen[s]=1;
+    while(b<e){
+      const i=q[b++],x=i%w,y=(i-x)/w;
+      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      sx+=x;sy+=y;
+      for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;
+        for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;
+          const j=yy*w+xx;if(!seen[j]&&E[j]){seen[j]=1;q[e++]=j}}}
+    }
+    const bw=x1-x0+1,bh=y1-y0+1;
+    const inL=x1<mx,inR=x0>w-1-mx,inT=y1<my,inB=y0>h-1-my;
+    const isV=(inL||inR)&&bh>=.10*h&&bw<=.03*w&&bh/bw>=8;
+    const isH=(inT||inB)&&bw>=.10*w&&bh<=.03*h&&bw/bh>=8;
+    if(!isV&&!isH)continue;
+    const mxC=sx/e,myC=sy/e;let cxx=0,cyy=0,cxy=0;
+    for(let k=0;k<e;k++){const i=q[k],x=i%w,dx=x-mxC,dy=(i-x)/w-myC;cxx+=dx*dx;cyy+=dy*dy;cxy+=dx*dy}
+    cxx/=e;cyy/=e;cxy/=e;
+    const tr=cxx+cyy,disc=Math.max(0,tr*tr*.25-(cxx*cyy-cxy*cxy));
+    const s2=Math.sqrt(Math.max(0,tr*.5-Math.sqrt(disc)));
+    if(s2<=4)for(let k=0;k<e;k++)E[q[k]]=0;
+  }
+}
+// FIX #8 (model-mask dense-region opening): compute exact 8x8 area-pooled
+// local ink density of the initial model mask m (blurred at ~20px radius).
+// Only where coarse density exceeds 0.24 (dense cluttered masses: shutter
+// slats, rug scribble, car grille, solid beard slab, heavy foliage), raise
+// effective hysteresis thresholds proportionally (capped at +0.18) so weak
+// inter-stroke gray fill opens up while crisp outlines survive. Sparse
+// outlines (jaw, face, script, watch digits) stay below 0.24 and untouched.
+function openDense(a,m,w,h,lo,hi,minA){
+  const sw=Math.max(1,(w+7)>>3),sh=Math.max(1,(h+7)>>3),g=new Float32Array(sw*sh),c=new Uint8Array(sw*sh);
+  for(let y=0;y<h;y++){
+    const ry=(y>>3)*sw,ro=y*w;
+    for(let x=0;x<w;x++){const k=ry+(x>>3);g[k]+=m[ro+x];c[k]++}
+  }
+  for(let i=0;i<g.length;i++)if(c[i])g[i]/=c[i];
+  const dens=rs(blur(g,sw,sh,2.5),sw,sh,w,h);
+  let over=false;
+  for(let i=0;i<dens.length;i++)if(dens[i]>.24){over=true;break}
+  if(!over)return{m,dens:null};
+  const adj=new Float32Array(w*h);
+  for(let i=0;i<adj.length;i++){
+    const d=dens[i];
+    adj[i]=d>.24?Math.max(0,a[i]-Math.min(.18,.5*(d-.24))):a[i];
+  }
+  return{m:hyst(adj,w,h,lo,hi,minA),dens};
+}
 function post(){
   const I=S.ink;if(!I)return;
   const W=I.w*2,H=I.h*2,u=Math.max(W,H)/1024,dk=$('dk').value/100;
@@ -450,11 +506,24 @@ function post(){
   // sits between the two — it acts at the default (0.26 -> 0.30) while staying
   // below the measured breaking point. Slider default (26) unchanged.
   const hi=.62-.32*dk,lo=Math.max($('fl').value/100+.22*(.45-dk),.30);   // hysteresis band on the ink scale (1 minus model output)
-  let m=hyst(S.up.a,W,H,lo,hi,Math.round($('sp').value*u*u));
+  const minA=Math.round($('sp').value*u*u);
+  let m=hyst(S.up.a,W,H,lo,hi,minA);
+  const od=openDense(S.up.a,m,W,H,lo,hi,minA);
+  m=od.m;
   const ea=+$('ea').value;
   if(ea>0){
     if(S.edge?.src!==I)S.edge={src:I,n:edges(I.L,I.w,I.h)};
-    const lo=30-.2*ea,E=hyst(rs(S.edge.n,I.w,I.h,W,H),W,H,lo,lo*2.5,Math.round(70*Math.max(I.w,I.h)/768)*4);
+    const lo=30-.2*ea,minE=Math.round(70*Math.max(I.w,I.h)/768)*4,en=rs(S.edge.n,I.w,I.h,W,H);
+    let E=hyst(en,W,H,lo,lo*2.5,minE);
+    dropMarginLines(E,W,H);
+    // FIX #8b (density-gated contour assist): after intact margin creases are
+    // removed, suppress assist edge strength wherever the initial model mask
+    // exceeded 0.24 density and re-hysteresis E so assist cannot re-fill regions
+    // opened by openDense or leave short chopped stubs along the 0.24 boundary.
+    if(od.dens){
+      for(let i=0;i<W*H;i++)if(!E[i]||od.dens[i]>.24)en[i]=0;
+      E=hyst(en,W,H,lo,lo*2.5,minE);
+    }
     // texture guard: keep assist edges only near existing model ink, so paper texture in blank areas is not traced as lines
     // FIX #1 (smooth assist): edge strength is bilinear-upsampled to full res and thresholded there,
     // instead of thresholding at half res and replicating each pixel into a 2x2 block (which made square steps).
